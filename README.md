@@ -24,12 +24,22 @@ and leaves the top one free. It needs no root.
   with a number row.
 * **Three themes**: Retro (the look of
   [BananaOS](https://github.com/Bananalinux/BananaLinux)), Android and Minimal.
+  Android follows the device's light or dark mode.
+* **Your own accent color** for each theme, with red, green and blue sliders or
+  ready-made colors.
+* **Type with the buttons**: choose keys with the D-pad or left stick. Your apps
+  and games get the buttons back when the keyboard closes.
+* **Five languages**: English, Portuguese, Spanish, French (AZERTY) and German
+  (QWERTZ), with a key to switch.
+* **Emoji, a clipboard and a number pad** for number, PIN and phone fields.
 * **Fits the screen it opens on.** Keys are laid out for its size, with three
   heights to choose from.
-* **Accents**: hold a letter (`a e i o u c n`) and pick one. Double-tap Shift
-  for capitals.
+* **Accents**: hold a letter and pick one. Double-tap Shift for capitals. Hold
+  Space and slide to move the cursor.
 * **Private**: the app has no internet permission, and does not store or log
-  what you type.
+  what you type. It saves your settings and the emoji you used last. The last 8
+  texts you copied are kept in memory only, without those an app marks as
+  sensitive.
 
 | Retro, Android and Minimal, full screen |
 |---|
@@ -38,6 +48,10 @@ and leaves the top one free. It needs no root.
 | Part of the bottom screen | On the top screen |
 |---|---|
 | ![The compact keyboard](docs/img/compact.png) | ![The keyboard below a text field on the top screen](docs/img/top-screen.png) |
+
+| Accent color, with a live preview |
+|---|
+| ![The settings page, with ready-made colors and sliders](docs/img/accent.png) |
 
 ## Requirements
 
@@ -49,6 +63,9 @@ Tested on the Anbernic RG DDS with Android 16. If you try another device, please
 [tell us how it went](https://github.com/marlupatrocinio/BananaKeyboard/issues).
 
 ## Install
+
+**Coming from 0.1?** Uninstall it first, then set the keyboard up again. 0.2 is
+signed with a new key, so Android cannot install it over 0.1.
 
 1. Download `BananaKeyboard-<version>.apk` from the
    [latest release](https://github.com/marlupatrocinio/BananaKeyboard/releases/latest)
@@ -70,10 +87,12 @@ Tested on the Anbernic RG DDS with Android 16. If you try another device, please
 
 ## Use
 
-The buttons at the top right of the keyboard are, from left to right:
+The buttons above the keys are, from left to right:
 
 | Button | What it does |
 |---|---|
+| Smiley | opens the emoji; swipe sideways for more. Not in password and number fields |
+| Clipboard | shows the texts you copied; tap one to paste it |
 | Sliders | opens the settings |
 | Two screens | switches between "Always bottom screen" and "Screen I'm using" |
 | Arrow | closes the keyboard |
@@ -81,13 +100,32 @@ The buttons at the top right of the keyboard are, from left to right:
 If the text field is itself on the bottom screen, the keyboard takes only the
 lower part, so that it does not cover what you are typing.
 
+### With the handheld's buttons
+
+| Button | What it does |
+|---|---|
+| D-pad, left stick | choose a key |
+| A | types it; hold for accents |
+| B | deletes |
+| Y | space |
+| X | Shift |
+| L | symbols |
+| R | next language, or the emoji if only one is on |
+| L2, R2 | move the cursor |
+| START | Enter, Search, Next: whatever the key says |
+| SELECT | closes the keyboard |
+
+You can turn this off in the settings.
+
 To go back to your old keyboard, tap the globe at the bottom of the screen with
 the text field, or change it in Android's keyboard settings.
 
 ### Current limits
 
-* One layout: English QWERTY, with accents for Western European languages.
-* No suggestions, autocorrect, emoji or swipe typing.
+* No suggestions, autocorrect or swipe typing.
+* Some apps, such as Android's Files, hide windows drawn over other apps. There
+  the keyboard still opens on the bottom screen, but on some devices the app
+  behind it turns black until you close the keyboard.
 * While open, the keyboard covers whatever is on that part of the bottom screen.
 
 ## Build from source
@@ -107,14 +145,18 @@ adb install -r out/BananaKeyboard-*-test.apk
 | Path | What it holds |
 |---|---|
 | [`KeyboardService.java`](src/dev/bananakeyboard/KeyboardService.java) | the keyboard service: which screen the keys open on, and typing into the app |
-| [`KeyboardView.java`](src/dev/bananakeyboard/KeyboardView.java) | layout, themes, drawing and touch |
+| [`KeyboardView.java`](src/dev/bananakeyboard/KeyboardView.java) | the keys: pages, drawing and touch |
+| [`Buttons.java`](src/dev/bananakeyboard/Buttons.java) | typing with the handheld's buttons |
+| [`Theme.java`](src/dev/bananakeyboard/Theme.java) | the themes' colors and the accent |
+| [`Layout.java`](src/dev/bananakeyboard/Layout.java), [`Emoji.java`](src/dev/bananakeyboard/Emoji.java) | the languages' letters and accents; the emoji |
 | [`SettingsActivity.java`](src/dev/bananakeyboard/SettingsActivity.java) | setup steps and settings |
 | [`Prefs.java`](src/dev/bananakeyboard/Prefs.java) | saved settings and their defaults |
 | [`build.sh`](build.sh) | test and release builds |
 
 **How it works:** Android always puts a keyboard's own window on the screen of
 the text field. BananaKeyboard leaves that window empty and draws the keys in an
-overlay on the other screen. The overlay never takes focus, so the text field
+overlay on the other screen, or in a presentation window when an app hides
+overlays. That window never takes focus, so the text field
 keeps it, and the keys type through the normal keyboard connection.
 
 ## Help

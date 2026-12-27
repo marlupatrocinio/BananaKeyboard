@@ -49,5 +49,5 @@ repository.** If they are lost, nobody can update without uninstalling first.
    ```
 
 4. Install `out/BananaKeyboard-<version>.apk` on a device and test it. Test
-   builds use another key, so uninstall those first.
+   builds are a separate app, "BananaKeyboard test".
 5. Tag the commit `v<version>` and attach that same APK to the GitHub release.

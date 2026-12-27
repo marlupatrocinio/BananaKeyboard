@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the app with the Android SDK's own tools and a JDK; no Gradle.
-#   bash build.sh                       test build, signed with a throwaway key made in out/
+#   bash build.sh                       test build, signed with a throwaway key made in out/;
+#                                      an app of its own, "BananaKeyboard test", beside the released one
 #   KEYSTORE=/path/key.jks bash build.sh   release build; asks for the key's password
 set -euo pipefail
 KEYSTORE="${KEYSTORE:+$(realpath "$KEYSTORE")}"
@@ -13,7 +14,12 @@ JAR="$(ls "$SDK"/platforms/*/android.jar | sort -V | head -1)"
 VERSION="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)"
 rm -rf out/build; mkdir -p out/build/classes
 "$BT/aapt2" compile --dir res -o out/build/res.zip
-"$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml -A assets -o out/build/base.apk out/build/res.zip
+MANIFEST=AndroidManifest.xml; RENAME=()
+if [ -z "$KEYSTORE" ]; then
+  MANIFEST=out/build/AndroidManifest.xml; RENAME=(--rename-manifest-package dev.bananakeyboard.test)
+  sed 's/android:label="BananaKeyboard"/android:label="BananaKeyboard test"/' AndroidManifest.xml > "$MANIFEST"
+fi
+"$BT/aapt2" link -I "$JAR" --manifest "$MANIFEST" ${RENAME[@]+"${RENAME[@]}"} -A assets -o out/build/base.apk out/build/res.zip
 "$J/javac" -Xlint:-options -source 17 -target 17 -encoding UTF-8 -cp "$JAR" -d out/build/classes src/dev/bananakeyboard/*.java
 "$J/java" -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 30 --lib "$JAR" --output out/build $(find out/build/classes -name '*.class')
 python -c "import zipfile;z=zipfile.ZipFile('out/build/base.apk','a',zipfile.ZIP_DEFLATED);z.write('out/build/classes.dex','classes.dex')"
